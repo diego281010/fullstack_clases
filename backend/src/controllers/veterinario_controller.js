@@ -25,7 +25,7 @@ const registro = async (req, res) => {
         await nuevoVeterinario.save()
         // Paso 4
         res.status(201).json({
-            msg: "Registro exitoso"
+            msg: "Revise tu correo para confirmar la cuenta"
         })
     } catch (error) {
         res.status(500).json({

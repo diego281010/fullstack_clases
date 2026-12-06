@@ -2,12 +2,29 @@ import logoDog from '../assets/dog-hand.webp'
 import { useState } from 'react'
 
 
+import { useFetch } from '../hooks/useFetch';
+import { useParams } from 'react-router';
+import { ToastContainer } from 'react-toastify';
+import { useEffect } from 'react';
+
 const Reset = () => {
     const [tokenback, setTokenBack] = useState(false);
 
+    const { token } = useParams()
+    const { fetchDataBackend, loading} = useFetch()
+
+    useEffect(() => {
+        const verifyToken = async() => {
+            const url = `${import.meta.env.VITE_BACKEND_URL}/comprobar/${token}`
+            await fetchDataBackend(url)
+        }
+
+        verifyToken()
+    }, [])
     
     return (
         <div className="flex flex-col items-center justify-center h-screen">
+            <ToastContainer/>
 
             
             <h1 className="text-3xl font-semibold mb-2 text-center text-gray-500">
