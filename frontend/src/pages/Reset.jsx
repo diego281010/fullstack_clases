@@ -11,22 +11,22 @@ const Reset = () => {
     const [tokenback, setTokenBack] = useState(false);
 
     const { token } = useParams()
-    const { fetchDataBackend, loading} = useFetch()
+    const { fetchDataBackend, loading } = useFetch()
 
     useEffect(() => {
-        const verifyToken = async() => {
+        const verifyToken = async () => {
             const url = `${import.meta.env.VITE_BACKEND_URL}/comprobar/${token}`
             await fetchDataBackend(url)
         }
 
         verifyToken()
     }, [])
-    
+
     return (
         <div className="flex flex-col items-center justify-center h-screen">
-            <ToastContainer/>
+            <ToastContainer />
 
-            
+
             <h1 className="text-3xl font-semibold mb-2 text-center text-gray-500">
                 Bienvenido nuevamente
             </h1>
@@ -50,8 +50,8 @@ const Reset = () => {
                         <input type="password" placeholder="Ingresa tu nueva contraseña"
                             className="block w-full rounded-md border border-gray-300 py-1 px-1.5 text-gray-500"
                         />
-                        
-                        
+
+
                         {/* Campo repetir contraseña */}
                         <label className="mb-2 block text-sm font-semibold">Confirmar contraseña</label>
                         <input type="password" placeholder="Repite tu contraseña"
@@ -61,14 +61,14 @@ const Reset = () => {
                     </div>
 
                     <div className="mb-3">
-                        <button className="bg-gray-600 text-slate-300 border py-2 
-                        w-full rounded-xl mt-5 hover:scale-105 duration-300 hover:bg-gray-900 
+                        <button className="bg-gray-600 text-slate-300 border py-2
+                        w-full rounded-xl mt-5 hover:scale-105 duration-300 hover:bg-gray-900
                         hover:text-white">
                             Enviar
                         </button>
 
                     </div>
-                    
+
                 </form>
             )}
         </div>
