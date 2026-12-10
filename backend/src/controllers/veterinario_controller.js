@@ -1,5 +1,6 @@
 // en controllers se hace la lógica o funciones que se van a usar cuando se mande a una ruta
 import { sendMailToRecoveryPassword, sendMailToRegister } from "../helpers/sendMail.js"
+import { crearTokenJWT } from "../middlewares/JWT.js"
 import Veterinario from "../models/Veterinario.js"
 
 const registro = async (req, res) => {
@@ -147,10 +148,67 @@ const crearNuevoPassword = async (req, res) => {
     }
 }
 
+const login = async (req, res) => {
+    try {
+        // Paso 1
+        const { email, password } = req.body
+        // Paso 2
+        if (Object.values(req.body).includes("")) return res.status(400).json({
+            msg: "Lo sentimos, debes llenar todos los campos"
+        })
+
+        const veterinarioDB = await Veterinario.findOne({ email })
+        if (!veterinarioDB) return res.status(404).json({
+            msg: "El usuario no se encuentra registrado"
+        })
+
+        if (!veterinarioDB.confirmEmail) return res.status(403).json({
+            msg: "Debes verificar tu cuenta antes de iniciar sesión"
+        })
+
+        const verificarPassword = await veterinarioDB.matchPassword(password)
+        if (!verificarPassword) return res.status(401).json({
+            msg: "El password no es correcto"
+        })
+        // Paso 3
+        const { nombre, apellido, direccion, telefono, _id, rol } = veterinarioDB
+        const token = crearTokenJWT(veterinarioDB._id, veterinarioDB.rol)
+        // Paso 4
+        res.status(200).json({
+            token,
+            rol,
+            nombre,
+            apellido,
+            direccion,
+            telefono,
+            _id,
+            email: veterinarioDB.email
+        })
+    } catch (error) {
+        res.status(500).json({
+            msg: `Error en el servidor - ${error}`
+        })
+    }
+}
+
+const perfil = (req, res) => {
+    try {
+        // El middleware verificarTokenJWT deja al veterinario en req.veterinarioHeader
+        const { token, confirmEmail, createdAt, updatedAt, __v, ...datosPerfil } = req.veterinarioHeader
+        res.status(200).json(datosPerfil)
+    } catch (error) {
+        res.status(500).json({
+            msg: `Error en el servidor - ${error}`
+        })
+    }
+}
+
 export {
     registro,
     confirmarMail,
     recuperarPassword,
     comprobarTokenPassword,
-    crearNuevoPassword
+    crearNuevoPassword,
+    login,
+    perfil
 }
