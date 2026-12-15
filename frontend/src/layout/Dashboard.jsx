@@ -87,7 +87,7 @@ const Dashboard = () => {
                 
                     {/* Nombre de usuario */}
                     <div className='text-md font-semibold text-slate-100'>
-                        Usuario - 
+                        Usuario - {user?.nombre}
                     </div>
                 
                 
