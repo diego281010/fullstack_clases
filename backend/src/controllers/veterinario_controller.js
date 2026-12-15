@@ -1,4 +1,5 @@
 // en controllers se hace la lógica o funciones que se van a usar cuando se mande a una ruta
+import mongoose from "mongoose";
 import { sendMailToRecoveryPassword, sendMailToRegister } from "../helpers/sendMail.js"
 import { crearTokenJWT } from "../middlewares/JWT.js"
 import Veterinario from "../models/Veterinario.js"
@@ -203,6 +204,49 @@ const perfil = (req, res) => {
     }
 }
 
+const actualizarPerfil = async  (req,res) => {
+    try {
+    // parte 1
+    const {id} = req.params;
+    const { nombre, apellido, direccion, celular, email } = req.body
+    
+    // parte 2
+    if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({
+        msg : `ID inválido: ${id}`
+    })
+
+    const veterinarioDB = await Veterinario.findById(id)
+
+    if(!veterinarioDB) return res.status(404).json({
+        msg : `No existe el veterinario con ID ${id}`
+    })
+
+    if (Object.values(req.body).includes(" ")) return res.status(400).json({
+        msg : "Debes llenar todos los campos"
+    })
+
+    if(!veterinarioDB.email === email) return res.status(404).json({
+        msg : "Ya existe el veterinario con ese correo registrado"
+    })
+
+    // parte 3
+    veterinarioDB.nombre = nombre ?? veterinarioDB.nombre
+    veterinarioDB.apellido = apellido ?? veterinarioDB.apellido
+    veterinarioDB.direccion = direccion ?? veterinarioDB.direccion
+    veterinarioDB.celular = celular ?? veterinarioDB.celular
+    veterinarioDB.email = email ?? veterinarioDB.email
+    await veterinarioDB.save()
+
+    // parte 4
+    res.status(200).json(veterinarioDB)
+    } catch (error) {
+        res.status(500).json({
+            msg : `Error en el servidor - ${error}`
+        })
+        
+    }
+}
+
 export {
     registro,
     confirmarMail,
@@ -210,5 +254,6 @@ export {
     comprobarTokenPassword,
     crearNuevoPassword,
     login,
-    perfil
+    perfil,
+    actualizarPerfil
 }
