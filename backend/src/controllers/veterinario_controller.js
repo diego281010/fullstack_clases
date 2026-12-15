@@ -225,10 +225,14 @@ const actualizarPerfil = async  (req,res) => {
         msg : "Debes llenar todos los campos"
     })
 
-    if(!veterinarioDB.email === email) return res.status(404).json({
-        msg : "Ya existe el veterinario con ese correo registrado"
-    })
-
+    if(veterinarioDB.email !== email) {
+        const emailExistente = await Veterinario.findOne({email})
+        if (emailExistente) {
+            return res.status(400).json({
+                msg : `El email ya se encuentra registrado`
+            })
+        }
+    }
     // parte 3
     veterinarioDB.nombre = nombre ?? veterinarioDB.nombre
     veterinarioDB.apellido = apellido ?? veterinarioDB.apellido
