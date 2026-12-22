@@ -4,12 +4,25 @@ import dotenv from "dotenv"
 import routerVeterinarios from './routers/veterinario_routes.js';
 import routerPacientes from './routers/paciente_routes.js';
 import cors from 'cors';
+import { v2 as cloudinary } from 'cloudinary'
+import fileUpload from 'express-fileupload'
 
 // Inicializaciones
 const app = express();
 
 // Configuraciones
 dotenv.config()
+
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+})
+
+app.use(fileUpload({
+    useTempFile: true,
+    tempFileDir: './uploads'
+}));
 
 // Middlewares
 app.use(express.json())
