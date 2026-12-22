@@ -1,5 +1,5 @@
 import { v2 as cloudinary } from 'cloudinary'
-import fs from "fs/promises"
+import fs from "node:fs/promises"
 
 const subirImagenCloudinary = async (filePath, folder="Pacientes") => {
     try{
