@@ -20,7 +20,7 @@ cloudinary.config({
 })
 
 app.use(fileUpload({
-    useTempFile: true,
+    useTempFiles: true,
     tempFileDir: './uploads'
 }));
 
